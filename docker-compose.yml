@@ -56,6 +56,10 @@ x-beltr-common: &beltr-common
     # Room joins stay open either way. Not an internet-facing auth layer —
     # see docs/UNRAID.md before exposing this beyond your LAN.
     AUTH_PASSWORD: "${AUTH_PASSWORD:-}"
+    # Optional: the address this server answers on from outside the house (a
+    # tunnel or reverse proxy), e.g. https://karaoke.example.com. The TV and
+    # phone apps learn it at home and fall back to it when away.
+    BELTR_PUBLIC_URL: "${BELTR_PUBLIC_URL:-}"
     BELTR_FIX_PERMS: "${BELTR_FIX_PERMS:-first-run}"
   volumes:
     # App state: DB, settings, logs, lyrics. Small — put it on fast storage.
