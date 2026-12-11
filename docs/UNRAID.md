@@ -551,10 +551,30 @@ container ships an accelerated ONNX Runtime, so there is no "GPU pack" to
 download here and no install button. That is the correct state, not a
 half-configured one.
 
-**Native TV apps can't find the server.**
-Beltr advertises itself over mDNS, which doesn't cross a Docker bridge network.
-Switch the container to host networking if you need discovery. The web UI does
-not need it.
+**The TV and phone apps can't find the server.**
+Beltr advertises itself over mDNS, which doesn't cross a Docker bridge network
+(the default). Two ways round it:
+
+- Switch the container's *Network Type* to **Host**. The apps then find it on
+  their own, and the https port 8478 is served without a mapping. Ports 8477 and
+  8478 must be free on the server. A `cloudflared` running in host mode keeps
+  reaching it at `http://localhost:8477`.
+- Or type the server's address into the app once: `192.168.1.2` or
+  `tower.local` is enough. With no port, the apps try 8000 and then 8477 and
+  keep the one that answers as Beltr. They remember the server after that.
+
+If something else on the server already answers on port 8000, typing the bare
+address still finds Beltr on 8477; the apps check that what answered is Beltr.
+
+**Reaching it from outside the house (a tunnel or reverse proxy).**
+Put the outside address in *Public address* (`BELTR_PUBLIC_URL`), e.g.
+`https://karaoke.example.com`. An app that has connected once at home learns it
+from the server and uses it when the home address no longer answers, then goes
+back to the direct path when you are home again. Away from home you can also
+type the address into the app as `https://karaoke.example.com` (or just
+`karaoke.example.com`). Beltr has no internet-grade login: anyone who finds
+that address can use the server, so put real authentication in front of it if
+it is reachable from the internet.
 
 **Port 8477 is taken.**
 Change the *host* side of the port mapping only. Leave the container port at
