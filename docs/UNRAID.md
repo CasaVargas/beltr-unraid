@@ -298,7 +298,7 @@ A few things worth knowing before you lean on it:
   on; a job it is given always runs on the machine that received it.
 - **One job at a time, plus one waiting.** Anything beyond that is refused and
   the asking install retries shortly after.
-- **Uploads are capped at 200 MB** and have to decode as audio. If the sharing
+- **Uploads are capped at 500 MB** and have to decode as audio. If the sharing
   install sits behind a reverse proxy, raise the proxy's body-size limit to
   match — see [the reverse-proxy guide](REVERSE-PROXY.md).
 - **If the helper is off, unreachable or fails, the song is still prepared** —

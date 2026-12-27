@@ -170,12 +170,12 @@ buffering off. The snippets above already do both.
 ### If this install shares its separation
 
 An install with **Share this computer's separation** switched on receives whole
-songs by upload, up to 200 MB, on `/api/helper/jobs`. Most proxies cap request
+songs by upload, up to 500 MB, on `/api/helper/jobs`. Most proxies cap request
 bodies far below that and answer `413` long before Beltr sees the file, which
 looks on the other machine like the helper simply rejecting every job. Raise the
-limit: nginx `client_max_body_size 200m;`, Caddy `request_body { max_size
-200MB }`. Traefik has no body limit unless you added the `buffering` middleware,
-in which case set `maxRequestBodyBytes: 209715200`.
+limit: nginx `client_max_body_size 500m;`, Caddy `request_body { max_size
+500MB }`. Traefik has no body limit unless you added the `buffering` middleware,
+in which case set `maxRequestBodyBytes: 524288000`.
 
 ## 5. HTTPS is what makes phone mics work
 
