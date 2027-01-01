@@ -25,8 +25,8 @@ way to get a *trusted* certificate, i.e. no warning on any device; see
 3. Let **byte-range requests** through **unbuffered**.
 4. Turn off **response buffering** and set **generous read timeouts**.
 5. Use **HTTPS** if you want phone microphones to work.
-6. Do **not** put the proxy's own auth (basic auth, Authelia, oauth2-proxy) in
-   front of Beltr. Use Beltr's `AUTH_PASSWORD` instead.
+6. For native apps, use a trusted network or VPN. For browser-only access
+   see [family login with Authentik and Plex](FAMILY-ACCESS.md).
 
 ## 1. Root of a hostname, not a subpath
 
@@ -198,32 +198,18 @@ The plain-`http://` fallbacks — per-browser insecure-origin flags, opening the
 server on its own `localhost` — are covered in
 [the Unraid microphone note](UNRAID.md#microphones-need-https).
 
-## 6. Do not put the proxy's own auth in front of Beltr
+## 6. Choose the access model for your clients
 
-It is tempting to wrap Beltr in basic auth, Authelia, or oauth2-proxy so the
-whole thing is "protected." **Do not.** The phone remotes and the WebSocket have
-no way to carry those credentials — there is no login prompt in the native apps,
-and a browser cannot attach basic-auth to a WebSocket handshake it did not
-initiate with a URL you control. Proxy-level auth locks out exactly the clients
-the party needs: the phones and the TV apps all break.
+Native apps cannot complete browser sign-in at a proxy. Keep them on a
+trusted LAN or VPN. For browser clients you can require a family account on
+every request, including the WebSocket handshake, using the
+[Authentik setup](FAMILY-ACCESS.md).
 
-Use Beltr's own gate instead. Set `AUTH_PASSWORD` (see
-`backend/services/web_auth.py`) and be precise about what it covers:
-
-- **Gated:** `/` and `/dashboard` (the host pages) and the management endpoints
-  under `/api/admin`, `/api/config`, `/api/gpu`, `/api/wizard`,
-  `/api/preferences`, `/api/support`, `/api/music-library`, `/api/export`,
-  `/api/library/sources`, `/api/library/detect`, and `/api/trial/activate`.
-- **Deliberately open:** the party surface phones use — joining a room, browsing,
-  queuing, singing, scoring — and `/ws` itself, which is the room-join transport
-  and is already gated by the 4-character room code. `/tv` is open too: the
-  native TV apps render the same stage off open endpoints, so gating the page
-  would only lock out the one browser TV.
-
-That split is intentional. `AUTH_PASSWORD` keeps the household out of your
-settings; it is **not** internet-grade authentication, because the party surface
-it leaves open is unauthenticated by design. Which brings us to the standing
-warning.
+Set `AUTH_PASSWORD` independently to protect host controls. It covers the
+dashboard, host PIN, preferences, library maintenance and other management
+routes listed in `backend/services/web_auth.py`. Phones can still join a room,
+browse and queue. The TV, party APIs and WebSocket remain open to anyone
+who can reach Beltr directly.
 
 ## What to type into each client
 
@@ -256,15 +242,12 @@ safe to expose to the open internet.**
 
 Beltr is trusted-LAN by design (see `CLAUDE.md`, "Auth model: trusted LAN
 only"). Its write endpoints — lyrics correction, song upload, search rewrite,
-the ASR trigger — are not PIN-gated, and the host PIN is itself fetchable over an
-open endpoint. `backend/config.py` logs a warning at startup whenever
+the ASR trigger — are not PIN-gated, and without `AUTH_PASSWORD` the host PIN is also available
+through the API. `backend/config.py` logs a warning at startup whenever
 `BELTR_PUBLIC_URL` is set, for exactly this reason.
 
 So: put Beltr behind a proxy for TLS (phone mics) and a friendly name, on a
 network you trust — your LAN, or a private overlay like Tailscale where only your
 own devices can reach it. Do **not** port-forward it to the public internet and
-rely on the proxy alone. If you genuinely need it reachable from anywhere, put a
-real authentication layer in front — but remember that layer breaks the phones
-and TV apps (rule 6), so in practice a VPN or Tailscale, which authenticates the
-*network* rather than each HTTP request, is the sane way to reach a Beltr party
-from outside.
+rely on the proxy alone. For remote browser access, require
+[authentication on the entire hostname](FAMILY-ACCESS.md).

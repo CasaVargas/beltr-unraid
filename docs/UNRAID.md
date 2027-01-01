@@ -435,7 +435,7 @@ falls all the way back to plain ONNX Runtime on the CPU.
 | `PUID` / `PGID` | `1000` (Unraid template: `99` / `100`) | Must match whoever owns your shares, or Beltr can't write |
 | `TZ` | `UTC` | Log timestamps |
 | `KARAOKE_HOST_PIN` | random | **Set this.** Unset, the PIN that unlocks host controls on a phone changes every restart |
-| `AUTH_PASSWORD` | unset | Password on the TV/dashboard screens — see the security note below |
+| `AUTH_PASSWORD` | unset | Password on the dashboard and management APIs — see the security note below |
 | `LRCLIB_BASE_URL` | lrclib.net | Point at your own LRCLIB mirror |
 | `BELTR_FIX_PERMS` | `first-run` | `always` if ownership keeps drifting; `never` if you manage it yourself |
 | `BELTR_WARM_SEPARATION_IDLE_S` | `60`, or `10` under a memory limit | How long the separation worker holds its model when idle. Lower it if memory is tight, raise it to trade memory for speed on a big import |
@@ -444,19 +444,14 @@ falls all the way back to plain ONNX Runtime on the CPU.
 
 ### A note on security, stated plainly
 
-**Beltr assumes everyone who can reach it is trusted.** That is an
-architectural assumption, not an oversight: room joins are open by design so a
-guest can scan a QR code and start singing without an account.
+Fresh installations open a setup wizard. Open `beltr-setup-code.txt` in the
+share mapped to `/config` and follow the prompts to create a local admin.
+See [family access](FAMILY-ACCESS.md) for roles, device sign-in and music
+libraries. Use a private network or a properly configured HTTPS proxy.
 
-`AUTH_PASSWORD` puts a password on the host surfaces — the TV and dashboard
-pages, and the settings/management endpoints. Phones joining a room are not
-affected. It keeps the household out of your settings.
-
-It is **not** internet-grade authentication, because the party surface it
-deliberately leaves open is still unauthenticated. Do not port-forward this
-container. If you want to reach it from outside your network, put a reverse
-proxy with real authentication (or a VPN / Tailscale) in front of it — the same
-advice the desktop app gives for its tunnel feature.
+Existing trusted LAN installs can opt in from **Set up accounts**.
+The legacy `AUTH_PASSWORD` setting by itself protects management pages
+and leaves room joins open. Do not port-forward this container.
 
 If you are setting up that reverse proxy, read
 [the reverse-proxy guide](REVERSE-PROXY.md) first. It covers what the proxy

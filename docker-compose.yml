@@ -33,6 +33,7 @@ x-beltr-common: &beltr-common
     PGID: "${PGID:-1000}"
     TZ: "${TZ:-UTC}"
     BELTR_PORT: "${BELTR_PORT:-8477}"
+    BELTR_MDNS_ADDRESS: "${BELTR_MDNS_ADDRESS:-}"
     # Self-signed HTTPS on a second port, so a browser will hand Beltr the
     # microphone (it only does that on a secure page). Keep host and container
     # ports equal: the in-app hint builds the address from this number.
@@ -52,10 +53,20 @@ x-beltr-common: &beltr-common
     # path. There is no model-size knob any more: WHISPER_MODEL_SIZE,
     # DEMUCS_MODEL, BELTR_DEMUCS_OVERLAP and BELTR_DEMUCS_SEGMENT are all
     # retired and ignored (separation is MDX-Net on ONNX Runtime, pinned).
-    # Optional password on the TV/dashboard pages and the management endpoints.
-    # Room joins stay open either way. Not an internet-facing auth layer —
-    # see docs/UNRAID.md before exposing this beyond your LAN.
+    # Fresh installs use the graphical wizard and /config/beltr-setup-code.txt.
+    # AUTH_PASSWORD alone selects legacy shared access with open room joins.
     AUTH_PASSWORD: "${AUTH_PASSWORD:-}"
+    # Trust only the actual proxy address when terminating TLS upstream.
+    FORWARDED_ALLOW_IPS: "${FORWARDED_ALLOW_IPS:-127.0.0.1}"
+    # Optional Plex and Navidrome music sources. See docs/FAMILY-ACCESS.md.
+    BELTR_PLEX_URL: "${BELTR_PLEX_URL:-}"
+    BELTR_PLEX_WEBHOOK_KEY: "${BELTR_PLEX_WEBHOOK_KEY:-}"
+    BELTR_PLEX_SECTION: "${BELTR_PLEX_SECTION:-}"
+    BELTR_PLEX_TOKEN: "${BELTR_PLEX_TOKEN:-}"
+    BELTR_NAVIDROME_URL: "${BELTR_NAVIDROME_URL:-}"
+    BELTR_NAVIDROME_API_KEY: "${BELTR_NAVIDROME_API_KEY:-}"
+    # Optional existing accounts file. Mount its directory writable.
+    BELTR_ACCOUNTS_FILE: "${BELTR_ACCOUNTS_FILE:-}"
     # Optional: the address this server answers on from outside the house (a
     # tunnel or reverse proxy), e.g. https://karaoke.example.com. The TV and
     # phone apps learn it at home and fall back to it when away.
